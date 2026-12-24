@@ -1,2 +1,3 @@
 #Intellij
 .idea
+*.imlgit rm --cached "*.iml"
