@@ -1,8 +1,8 @@
-### Insert
+## Insert
 
 ```java
 public interface DogInsertRepository {
-    Dog insert(DogEntity dogEntity);
+    DogEntity insert(DogEntity dogEntity);
 }
 ```
 

@@ -1,14 +1,22 @@
 ---
 name: repository
-description: Create a Java persistence repository by writing its interface and implementation in the user's coding style. Use when asked to add a repository or DAO to a Java application.
+description: Create a new Java persistence repository or DAO with its own interface and concrete implementation. Use only for new repositories. Adding methods to, fixing, and refactoring existing repositories are out of scope.
 ---
 
 # Java repository
 
-Write the repository interface and its concrete implementation in the Java project identified by the request.
+Write a new repository interface and its concrete implementation in the Java project identified by the request.
 
-1. Inspect the target module to identify the domain types, requested operations, package layout, and persistence dependencies. Find the closest existing repository in the module to understand how implementations are wired and used.
-2. Select the relevant example by operation from the table below. If the request specifies an example name or path, use it to identify the sections to read. Use the target project to resolve integration details and any conventions the examples leave open. If there is no applicable example, follow the nearest repository conventions in the target project and mention that fallback in the delivery summary.
+## Scope and precedence
+
+Limit code changes to the new repository interface and implementation, plus entity changes required to register a named query. Use existing repositories as read-only references. Requests to add or change methods in an existing interface or implementation belong to the separate repository modification workflow. Do not create or change services or REST resources.
+
+Within this scope, follow explicit requirements in the request first, the target project's conventions second, and this skill's conventions and examples third. Apply this order to package layout and other implementation choices.
+
+## Workflow
+
+1. Inspect the target module to identify the domain types, requested operations, package layout, and persistence dependencies. Find the closest existing repository in the module to understand how implementations are wired and used. If the entity, search criteria, or expected result is still ambiguous after inspection, ask for clarification before writing code.
+2. Select the relevant example by operation from the table below. If the request specifies an example name or path, use it to identify the sections to read. If there is no applicable example, follow the nearest repository conventions in the target project and mention that fallback in the delivery summary.
 3. Declare the operations needed by the callers in the interface. Implement each operation with the project's persistence APIs and preserve the applicable conventions for return values, missing records, and exceptions. Use the existing registration mechanism when the implementation needs to be discoverable by the application.
 4. Verify that the implementation satisfies the interface and that any required wiring is in place. For each named query, check that the constant matches a registered `@NamedQuery` or the project's equivalent declaration and that the selected result matches the Java result type. Verify that every parameter declared by the query is bound on every execution path before the query runs. Check that each binding matches a declared parameter by name or position and uses a value of the expected type. If the operation requires a new query, register it using the target project's conventions. Run the affected module's build or relevant existing tests when available.
 
@@ -19,7 +27,7 @@ Write the repository interface and its concrete implementation in the Java proje
 | Read by ID | [Contract](examples/read/interface.md#read-by-id) | [Quarkus and Spring Boot](examples/read/implementation.md#read-by-id) |
 | Read all | [Contract](examples/read/interface.md#read-all) | [Ordered query and DTO mapping](examples/read/implementation.md#read-all) |
 | Read for update | [Contract](examples/read/interface.md#read-for-update) | [Pessimistic lock](examples/read/implementation.md#read-for-update) |
-| Persist | [Contract](examples/write/interface.md#insert) | [Insert and flush](examples/write/implementation.md#insert) |
+| Insert | [Contract](examples/write/interface.md#insert) | [Insert and flush](examples/write/implementation.md#insert) |
 | Update | [Contract](examples/write/interface.md#update) | [Flush a managed update](examples/write/implementation.md#update) |
 
 ## Conventions for JPA repositories
@@ -34,3 +42,10 @@ Write the repository interface and its concrete implementation in the Java proje
 
 - **Quarkus:** Use CDI's `@ApplicationScoped` on the implementation and `@Inject` on the constructor, as shown in the Quarkus examples.
 - **Spring Boot:** Use Spring's `@Repository` on the implementation. A single constructor can be left unannotated. Use `@Autowired` to identify the injection constructor when Spring needs an explicit choice among multiple constructors.
+
+## Delivery summary
+
+- List every file added or changed, including any entity changed to register a named query.
+- Identify the repository interface by its fully qualified name and list its exact method signatures so the `service` skill can use the contract.
+- Report the build and test status separately. Include the outcome of each check that ran and the reason for any check that did not run.
+- Mention when no applicable example was available and the target project's repository conventions were used.
