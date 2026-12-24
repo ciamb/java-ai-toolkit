@@ -8,20 +8,29 @@ description: Create a Java persistence repository by writing its interface and i
 Write the repository interface and its concrete implementation in the Java project identified by the request.
 
 1. Inspect the target module to identify the domain types, requested operations, package layout, and persistence dependencies. Find the closest existing repository in the module to understand how implementations are wired and used.
-2. Read the most relevant interface and implementation pair under [`examples/`](examples/), relative to this skill. Prefer a pair that uses the target project's persistence technology and covers similar operations. Use it to match the user's conventions for names, signatures, class structure, formatting, and error handling. Use the target project to resolve integration details and any conventions the examples leave open. If the directory has no applicable example, follow the nearest repository conventions in the target project and mention that fallback in the delivery summary.
+2. Select the relevant example by operation from the table below. If the request specifies an example name or path, use it to identify the sections to read. Use the target project to resolve integration details and any conventions the examples leave open. If there is no applicable example, follow the nearest repository conventions in the target project and mention that fallback in the delivery summary.
 3. Declare the operations needed by the callers in the interface. Implement each operation with the project's persistence APIs and preserve the applicable conventions for return values, missing records, and exceptions. Use the existing registration mechanism when the implementation needs to be discoverable by the application.
-4. Verify that the implementation satisfies the interface and that any required wiring is in place. Run the affected module's build or relevant existing tests when available.
+4. Verify that the implementation satisfies the interface and that any required wiring is in place. For each named query, check that the constant matches a registered `@NamedQuery` or the project's equivalent declaration, that the selected result matches the Java result type, and that every bound parameter matches the name and expected type declared by the query. If the operation requires a new query, register it using the target project's conventions. Run the affected module's build or relevant existing tests when available.
 
-## Conventions for a JPA lookup by ID
+## Examples by operation
 
-Read [interface.md](examples/interface.md) and [implementation.md](examples/implementation.md) when adding a similar JPA lookup. The implementation example uses Quarkus CDI annotations. Adapt component registration and injection to the target framework.
+| Operation | Interface | Implementation |
+| --- | --- | --- |
+| Read by ID | [Contract](examples/read/interface.md#read-by-id) | [Quarkus and Spring Boot](examples/read/implementation.md#read-by-id) |
+| Read all | [Contract](examples/read/interface.md#read-all) | [Ordered query and DTO mapping](examples/read/implementation.md#read-all) |
+| Read for update | [Contract](examples/read/interface.md#read-for-update) | [Pessimistic lock](examples/read/implementation.md#read-for-update) |
+| Persist | [Contract](examples/write/interface.md#insert) | [Insert and flush](examples/write/implementation.md#insert) |
+| Update | [Contract](examples/write/interface.md#update) | [Flush a managed update](examples/write/implementation.md#update) |
 
-- Give the interface a name that describes its operation, such as `ReadDogByIdRepository`. Put it under `repository.<entity>.read` and place its implementation in the `jpa` subpackage with the `Jpa` suffix.
-- Keep the interface focused on the lookup and declare `findById` with the entity's ID type. Return `Optional<Entity>` directly, with an empty `Optional` representing a missing record.
+## Conventions for JPA repositories
+
+- Give each interface a name that describes its operation, such as `ReadDogByIdRepository`. In the example layout, read interfaces live under `repository.<entity>.read`, write interfaces under `repository.<entity>.write`, and implementations in their respective `jpa` subpackages with the `Jpa` suffix.
 - Inject `EntityManager` through the constructor, store it in a `private final` field, and annotate the implementing method with `@Override`.
-- Use a typed named query with the query name constant on the entity. Bind the ID as a named parameter and use `getResultStream().findFirst()` for the optional result. Keep the query chain readable with one chained call per line when it wraps.
+- For a lookup by ID, use the entity's ID type and return `Optional<Entity>` directly. The named-query example binds the ID by name and uses `getResultStream().findFirst()`. For a multi-result query, return an empty list when there are no matches.
+- Use typed named queries and keep query names in entity constants when the project follows that convention. Keep one chained call per line when the query expression wraps.
+- Follow the target project's transaction boundaries for writes and locking. A pessimistic lookup used for an update must run in the same transaction as the update. Apply an explicit `flush()` when the operation needs pending changes synchronized before commit.
 
 ### Framework annotations
 
-- **Quarkus:** Use CDI's `@ApplicationScoped` on the implementation and `@Inject` on the constructor, as shown in the example.
+- **Quarkus:** Use CDI's `@ApplicationScoped` on the implementation and `@Inject` on the constructor, as shown in the Quarkus examples.
 - **Spring Boot:** Use Spring's `@Repository` on the implementation. A single constructor can be left unannotated. Use `@Autowired` to identify the injection constructor when Spring needs an explicit choice among multiple constructors.
