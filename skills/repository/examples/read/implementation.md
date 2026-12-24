@@ -14,8 +14,8 @@ public class ReadDogByIdRepositoryJpa implements ReadDogByIdRepository {
     }
 
     @Override
-    public Optional<Dog> findById(Integer id) {
-        return em.createNamedQuery(Dog.READ_DOG_BY_ID, Dog.class)
+    public Optional<DogEntity> findById(Integer id) {
+        return em.createNamedQuery(DogEntity.READ_DOG_BY_ID, DogEntity.class)
                 .setParameter("id", id)
                 .getResultStream()
                 .findFirst();
@@ -36,8 +36,8 @@ public class ReadDogByIdRepositoryJpa implements ReadDogByIdRepository {
     }
 
     @Override
-    public Optional<Dog> findById(Integer id) {
-        return em.createNamedQuery(Dog.READ_DOG_BY_ID, Dog.class)
+    public Optional<DogEntity> findById(Integer id) {
+        return em.createNamedQuery(DogEntity.READ_DOG_BY_ID, DogEntity.class)
                 .setParameter("id", id)
                 .getResultStream()
                 .findFirst();
@@ -47,28 +47,23 @@ public class ReadDogByIdRepositoryJpa implements ReadDogByIdRepository {
 
 ## Read all
 
-The named query orders the results by name and ID and fetches the breed used by the mapper. The method returns an empty list when there are no results.
+The named query orders the results by name and ID. The method returns an empty list when there are no results.
 
 ```java
 @ApplicationScoped
 public class ReadAllDogsRepositoryJpa implements ReadAllDogsRepository {
 
     private final EntityManager em;
-    private final DogEntity2DtoMapper mapper;
 
     @Inject
-    public ReadAllDogsRepositoryJpa(EntityManager em, DogEntity2DtoMapper mapper) {
+    public ReadAllDogsRepositoryJpa(EntityManager em) {
         this.em = em;
-        this.mapper = mapper;
     }
 
     @Override
-    public List<DogDto> readAllDogs() {
-        return em.createNamedQuery(Dog.READ_ALL_DOGS_ORDERED_BY_NAME, Dog.class)
-                .getResultList()
-                .stream()
-                .map(mapper)
-                .toList();
+    public List<DogEntity> readAllDogs() {
+        return em.createNamedQuery(DogEntity.READ_ALL_DOGS_ORDERED_BY_NAME, DogEntity.class)
+                .getResultList();
     }
 }
 ```
@@ -88,9 +83,9 @@ public class ReadDogByIdForUpdateRepositoryJpa implements ReadDogByIdForUpdateRe
     }
 
     @Override
-    public Optional<Dog> findByIdForUpdate(Integer dogId) {
+    public Optional<DogEntity> findByIdForUpdate(Integer dogId) {
         return Optional.ofNullable(
-                em.find(Dog.class, dogId, LockModeType.PESSIMISTIC_WRITE));
+                em.find(DogEntity.class, dogId, LockModeType.PESSIMISTIC_WRITE));
     }
 }
 ```

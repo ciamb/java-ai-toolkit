@@ -2,7 +2,7 @@
 
 ```java
 public interface ReadDogByIdRepository {
-    Optional<Dog> findById(Integer id);
+    Optional<DogEntity> findById(Integer id);
 }
 ```
 
@@ -10,7 +10,7 @@ public interface ReadDogByIdRepository {
 
 ```java
 public interface ReadAllDogsRepository {
-    List<DogDto> readAllDogs();
+    List<DogEntity> readAllDogs();
 }
 ```
 
@@ -18,6 +18,6 @@ public interface ReadAllDogsRepository {
 
 ```java
 public interface ReadDogByIdForUpdateRepository {
-    Optional<Dog> findByIdForUpdate(Integer dogId);
+    Optional<DogEntity> findByIdForUpdate(Integer dogId);
 }
 ```

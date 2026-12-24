@@ -25,7 +25,7 @@ Within this scope, follow explicit requirements in the request first, the target
 | Operation | Interface | Implementation |
 | --- | --- | --- |
 | Read by ID | [Contract](examples/read/interface.md#read-by-id) | [Quarkus and Spring Boot](examples/read/implementation.md#read-by-id) |
-| Read all | [Contract](examples/read/interface.md#read-all) | [Ordered query and DTO mapping](examples/read/implementation.md#read-all) |
+| Read all | [Contract](examples/read/interface.md#read-all) | [Ordered query](examples/read/implementation.md#read-all) |
 | Read for update | [Contract](examples/read/interface.md#read-for-update) | [Pessimistic lock](examples/read/implementation.md#read-for-update) |
 | Insert | [Contract](examples/write/interface.md#insert) | [Insert and flush](examples/write/implementation.md#insert) |
 | Update | [Contract](examples/write/interface.md#update) | [Flush a managed update](examples/write/implementation.md#update) |
