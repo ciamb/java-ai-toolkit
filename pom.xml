@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>it.ciamb</groupId>
+    <artifactId>java-ai-toolkit</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+    <name>java-ai-toolkit</name>
+    <description>Repo con skill portabili, single-case-use e generali</description>
+
+    <build>
+        <resources>
+            <resource>
+                <directory>skills</directory>
+                <targetPath>skills</targetPath>
+            </resource>
+        </resources>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <version>3.8.1</version>
+                <executions>
+                    <execution>
+                        <id>skills-claude</id>
+                        <phase>initialize</phase>
+                        <goals><goal>unpack</goal></goals>
+                        <configuration>
+                            <outputDirectory>${project.basedir}/.claude</outputDirectory>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>skills-codex</id>
+                        <phase>initialize</phase>
+                        <goals><goal>unpack</goal></goals>
+                        <configuration>
+                            <outputDirectory>${project.basedir}/.agents</outputDirectory>
+                        </configuration>
+                    </execution>
+                </executions>
+                <configuration>
+                    <!-- Le due config overWrite servono per fare in modo che venga spacchettato sia in .claude/
+                         sia in .agents/, altrimenti dopo il primo si blocca -->
+                    <overWriteSnapshots>true</overWriteSnapshots>
+                    <overWriteReleases>true</overWriteReleases>
+                    <artifactItems>
+                        <artifactItem>
+                            <groupId>it.ciamb</groupId>
+                            <artifactId>java-ai-toolkit</artifactId>
+                            <version>${version}</version>
+                            <includes>skills/**</includes>
+                        </artifactItem>
+                    </artifactItems>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
