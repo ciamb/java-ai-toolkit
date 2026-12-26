@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <project xmlns="http://maven.apache.org/POM/4.0.0">
     <modelVersion>4.0.0</modelVersion>
-    <groupId>it.ciamb</groupId>
+    <groupId>io.github.ciamb</groupId>
     <artifactId>java-ai-toolkit</artifactId>
     <version>1.0.0-SNAPSHOT</version>
     <name>java-ai-toolkit</name>
@@ -44,8 +44,8 @@
                     <overWriteReleases>true</overWriteReleases>
                     <artifactItems>
                         <artifactItem>
-                            <groupId>it.ciamb</groupId>
-                            <artifactId>java-ai-toolkit</artifactId>
+                            <groupId>${groupId}</groupId>
+                            <artifactId>${artifactId}</artifactId>
                             <version>${version}</version>
                             <includes>skills/**</includes>
                         </artifactItem>
