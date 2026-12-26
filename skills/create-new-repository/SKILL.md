@@ -1,6 +1,6 @@
 ---
-name: repository
-description: Create a new Java persistence repository or DAO with its own interface and concrete implementation. Use only for new repositories. Adding methods to, fixing, and refactoring existing repositories are out of scope.
+name: create-new-repository
+description: Create a new Java persistence repository with its own interface and concrete implementation. Use only for new repositories. Adding methods to, fixing, and refactoring existing repositories are out of scope.
 ---
 
 # Java repository

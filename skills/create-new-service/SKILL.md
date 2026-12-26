@@ -1,6 +1,6 @@
 ---
-name: service
-description: Create a new Java service in a Quarkus project with one interface and one concrete implementation per operation. Use only for new services. Adding methods to, fixing, and refactoring existing services are out of scope.
+name: create-new-service
+description: Create a new Java service with one interface and one concrete implementation per operation. Use only for new services. Adding methods to, fixing, and refactoring existing services are out of scope.
 ---
 
 # Java service
