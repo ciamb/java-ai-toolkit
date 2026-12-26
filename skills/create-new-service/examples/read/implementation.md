@@ -2,6 +2,8 @@
 
 The repository returns an `Optional` containing the entity when it exists. The service maps it to the response DTO or raises the domain exception for a missing dog.
 
+### Quarkus implementation
+
 ```java
 @ApplicationScoped
 public class DogDetailsServiceImpl implements DogDetailsService {
@@ -9,6 +11,35 @@ public class DogDetailsServiceImpl implements DogDetailsService {
     private final DogEntity2DtoMapper dogEntity2DtoMapper;
 
     @Inject
+    public DogDetailsServiceImpl(
+            ReadDogByIdRepository readDogByIdRepository,
+            DogEntity2DtoMapper dogEntity2DtoMapper
+    ) {
+        this.readDogByIdRepository = readDogByIdRepository;
+        this.dogEntity2DtoMapper = dogEntity2DtoMapper;
+    }
+
+    @Override
+    public DogDto readDogDetails(Integer id) {
+        return readDogByIdRepository.findById(id)
+                .map(dogEntity2DtoMapper)
+                .orElseThrow(() -> new DogNotFoundException("Dog with ID %d not found".formatted(id)));
+    }
+}
+```
+
+### Spring Boot implementation
+
+The same contract uses Spring's service stereotype and single-constructor injection.
+
+```java
+import org.springframework.stereotype.Service;
+
+@Service
+public class DogDetailsServiceImpl implements DogDetailsService {
+    private final ReadDogByIdRepository readDogByIdRepository;
+    private final DogEntity2DtoMapper dogEntity2DtoMapper;
+
     public DogDetailsServiceImpl(
             ReadDogByIdRepository readDogByIdRepository,
             DogEntity2DtoMapper dogEntity2DtoMapper

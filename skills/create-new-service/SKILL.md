@@ -1,42 +1,47 @@
 ---
 name: create-new-service
-description: Create a new Java service with one interface and one concrete implementation per operation. Use only for new services. Adding methods to, fixing, and refactoring existing services are out of scope.
+description: Create a new Java service in a Quarkus or Spring Boot project with one interface and one concrete implementation per operation. Use only for new services. Adding methods to, fixing, and refactoring existing services are out of scope.
 ---
 
 # Java service
 
-Write a new service interface and its concrete implementation for each requested operation in the Quarkus project identified by the request.
+Write a new service interface and its concrete implementation for each requested operation in the target Quarkus or Spring Boot module.
 
 ## Scope and precedence
 
-Limit code changes to the new service interface and implementation unless the request also authorizes related changes. Reuse existing repositories, DTOs, mappers, validators, and domain exceptions where they fit the operation. If a required dependency is missing, identify its expected contract. Use the repository skill for a new repository when its creation is in scope.
+Limit code changes to the new service interface and implementation unless the request also authorizes related changes. Reuse existing repositories, DTOs, mappers, validators, and domain exceptions where they fit the operation. If a required dependency is missing, identify its expected contract. Use the `create-new-repository` skill for a new repository when its creation is in scope.
 
 Within this scope, follow explicit requirements in the request first, the target project's conventions second, and this skill's conventions and examples third.
 
 ## Workflow
 
-1. Inspect the target module for the closest service, its callers, and the dependencies needed by the requested operation. If the repository skill supplied a fully qualified interface name and method signatures, locate that interface and verify the contract before using it. Clarify any remaining ambiguity about inputs, expected results, or business rules before writing code.
-2. Select the relevant example by operation from the table below. If the request specifies an example name or path, use it to identify the sections to read. If no example applies, follow the nearest service conventions in the target project and mention that fallback in the delivery summary.
+1. Identify the framework from the target module's build configuration and nearby services. Inspect those services, their callers, and the dependencies needed by the requested operation. If the repository skill supplied a fully qualified interface name and method signatures, locate that interface and verify the contract before using it. Clarify any remaining ambiguity about the target framework, inputs, expected results, or business rules before writing code.
+2. Select the relevant example by operation from the table below. If the request specifies an example name or path, use it to identify the sections to read. Apply the target framework's annotations when the example uses the other framework. If no example applies, follow the nearest service conventions in the target project and mention that fallback in the delivery summary.
 3. Declare the operation in the interface and implement it by coordinating the existing dependencies. Follow the caller's contract for DTOs, return types, missing records, validation failures, and exception handling. Keep validation and business decisions ahead of entity mutation where the operation permits.
-4. Verify that the implementation satisfies the interface, that CDI can resolve its dependencies and qualifiers, and that transaction boundaries cover the required repository calls. Check the applicable success and failure paths, including missing records and unchanged updates when the contract defines them. Run the affected module's build or relevant existing tests when available.
+4. Verify that the implementation satisfies the interface, that the framework discovers the service and resolves its dependencies and qualifiers, and that transaction boundaries cover the required repository calls. Check the applicable success and failure paths, including missing records and unchanged updates when the contract defines them. Run the affected module's build or relevant existing tests when available.
 
 ## Examples by operation
 
 | Operation | Interface | Implementation |
 | --- | --- | --- |
-| Read by ID | [Contract](examples/read/interface.md#read-by-id) | [Map a result and handle a missing record](examples/read/implementation.md#read-by-id) |
+| Read by ID | [Contract](examples/read/interface.md#read-by-id) | [Quarkus and Spring Boot](examples/read/implementation.md#read-by-id) |
 | Read all | [Contract](examples/read/interface.md#read-all) | [Map the list returned by the repository](examples/read/implementation.md#read-all) |
 | Insert | [Contract](examples/write/interface.md#insert) | [Validate, resolve a relation, and persist](examples/write/implementation.md#insert) |
 | Update | [Contract](examples/write/interface.md#update) | [Lock, validate, and flush a managed update](examples/write/implementation.md#update) |
 
-## Conventions for Quarkus services
+## Service conventions
 
 - Name the interface after the operation, such as `InsertNewDogService`. Use the `Impl` suffix for the implementation where the module follows that convention. Follow the module's package layout.
-- Annotate the implementation with CDI's `@ApplicationScoped`, inject its dependencies through an `@Inject` constructor, and store them in `private final` fields. Preserve any CDI qualifiers and annotate the implementing method with `@Override`.
+- Use constructor injection and store dependencies in `private final` fields. Preserve the qualifiers used by the target module and annotate the implementing method with `@Override`.
 - Use the project's transaction boundary for writes. When the service owns the transaction, annotate the public operation with `@Transactional` and keep pessimistic reads, changes to managed entities, and the write or flush in that same transaction.
 - Use the project's exception types and persistence exception mapper when applicable. Put the repository call that can raise the persistence error inside the corresponding catch boundary. An explicit flush can surface pending write errors inside that boundary when the contract requires it.
 - Return the result directly for synchronous operations. Inject the module's qualified `Clock` when time-dependent rules or timestamps use it.
 - Use request validators for rules scoped to the incoming request. When the operation requires validating the complete domain data, map the request to its DTO and pass that DTO to the domain validator.
+
+### Framework annotations
+
+- **Quarkus:** Use CDI's `@ApplicationScoped` on the implementation and `@Inject` on its constructor. Use `jakarta.transaction.Transactional` when the service owns the transaction.
+- **Spring Boot:** Use `org.springframework.stereotype.Service` on the implementation and place it in a package covered by the application's component scan. A single constructor can be left unannotated. Use `@Autowired` when Spring needs an explicit choice among multiple constructors. When the service owns the transaction, follow the module's transaction annotation convention, using `org.springframework.transaction.annotation.Transactional` by default.
 
 ## Delivery summary
 
