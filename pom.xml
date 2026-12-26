@@ -14,44 +14,5 @@
                 <targetPath>skills</targetPath>
             </resource>
         </resources>
-        <plugins>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-dependency-plugin</artifactId>
-                <version>3.8.1</version>
-                <executions>
-                    <execution>
-                        <id>skills-claude</id>
-                        <phase>initialize</phase>
-                        <goals><goal>unpack</goal></goals>
-                        <configuration>
-                            <outputDirectory>${project.basedir}/.claude</outputDirectory>
-                        </configuration>
-                    </execution>
-                    <execution>
-                        <id>skills-codex</id>
-                        <phase>initialize</phase>
-                        <goals><goal>unpack</goal></goals>
-                        <configuration>
-                            <outputDirectory>${project.basedir}/.agents</outputDirectory>
-                        </configuration>
-                    </execution>
-                </executions>
-                <configuration>
-                    <!-- Le due config overWrite servono per fare in modo che venga spacchettato sia in .claude/
-                         sia in .agents/, altrimenti dopo il primo si blocca -->
-                    <overWriteSnapshots>true</overWriteSnapshots>
-                    <overWriteReleases>true</overWriteReleases>
-                    <artifactItems>
-                        <artifactItem>
-                            <groupId>${project.groupId}</groupId>
-                            <artifactId>${project.artifactId}</artifactId>
-                            <version>${project.version}</version>
-                            <includes>skills/**</includes>
-                        </artifactItem>
-                    </artifactItems>
-                </configuration>
-            </plugin>
-        </plugins>
     </build>
 </project>
