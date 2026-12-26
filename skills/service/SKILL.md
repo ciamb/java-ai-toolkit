@@ -24,6 +24,8 @@ Within this scope, follow explicit requirements in the request first, the target
 
 | Operation | Interface | Implementation |
 | --- | --- | --- |
+| Read by ID | [Contract](examples/read/interface.md#read-by-id) | [Map a result and handle a missing record](examples/read/implementation.md#read-by-id) |
+| Read all | [Contract](examples/read/interface.md#read-all) | [Map the list returned by the repository](examples/read/implementation.md#read-all) |
 | Insert | [Contract](examples/write/interface.md#insert) | [Validate, resolve a relation, and persist](examples/write/implementation.md#insert) |
 | Update | [Contract](examples/write/interface.md#update) | [Lock, validate, and flush a managed update](examples/write/implementation.md#update) |
 
@@ -34,6 +36,7 @@ Within this scope, follow explicit requirements in the request first, the target
 - Use the project's transaction boundary for writes. When the service owns the transaction, annotate the public operation with `@Transactional` and keep pessimistic reads, changes to managed entities, and the write or flush in that same transaction.
 - Use the project's exception types and persistence exception mapper when applicable. Put the repository call that can raise the persistence error inside the corresponding catch boundary. An explicit flush can surface pending write errors inside that boundary when the contract requires it.
 - Return the result directly for synchronous operations. Inject the module's qualified `Clock` when time-dependent rules or timestamps use it.
+- Use request validators for rules scoped to the incoming request. When the operation requires validating the complete domain data, map the request to its DTO and pass that DTO to the domain validator.
 
 ## Delivery summary
 

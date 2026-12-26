@@ -1,6 +1,6 @@
 ## Insert
 
-The service validates the incoming request using the qualified application clock. When a breed ID is present, it resolves the relation through the existing read repository. The persisted entity supplies the response DTO.
+The service validates the request fields, maps the request to a dog DTO, and checks the DTO's consistency using the qualified application clock. When a breed ID is present, it resolves the relation through the existing read repository. The persisted entity supplies the response DTO.
 
 ```java
 @ApplicationScoped
@@ -9,6 +9,8 @@ public class InsertNewDogServiceImpl implements InsertNewDogService {
 
     private final DogPersistRepository dogPersistRepository;
     private final ReadBreedByIdRepository readBreedByIdRepository;
+    private final NewDogRequestValidator newDogRequestValidator;
+    private final NewDogRequest2DtoMapper newDogRequest2DtoMapper;
     private final DogDto2EntityMapper dogDto2EntityMapper;
     private final DogEntity2DtoMapper dogEntity2DtoMapper;
     private final DogValidator dogValidator;
@@ -19,6 +21,8 @@ public class InsertNewDogServiceImpl implements InsertNewDogService {
     public InsertNewDogServiceImpl(
             DogPersistRepository dogPersistRepository,
             ReadBreedByIdRepository readBreedByIdRepository,
+            NewDogRequestValidator newDogRequestValidator,
+            NewDogRequest2DtoMapper newDogRequest2DtoMapper,
             DogDto2EntityMapper dogDto2EntityMapper,
             DogEntity2DtoMapper dogEntity2DtoMapper,
             DogValidator dogValidator,
@@ -27,6 +31,8 @@ public class InsertNewDogServiceImpl implements InsertNewDogService {
     ) {
         this.dogPersistRepository = dogPersistRepository;
         this.readBreedByIdRepository = readBreedByIdRepository;
+        this.newDogRequestValidator = newDogRequestValidator;
+        this.newDogRequest2DtoMapper = newDogRequest2DtoMapper;
         this.dogDto2EntityMapper = dogDto2EntityMapper;
         this.dogEntity2DtoMapper = dogEntity2DtoMapper;
         this.dogValidator = dogValidator;
@@ -37,17 +43,20 @@ public class InsertNewDogServiceImpl implements InsertNewDogService {
     @Transactional
     @Override
     public DogDto insertNewDog(NewDogRequest newDogRequest) {
-        LocalDate today = LocalDate.now(clock);
-        dogValidator.validate(newDogRequest, today);
+        newDogRequestValidator.validate(newDogRequest);
+        DogDto dogDto = newDogRequest2DtoMapper.apply(newDogRequest);
 
-        Integer breedId = newDogRequest.breed() != null ? newDogRequest.breed().id() : null;
+        LocalDate today = LocalDate.now(clock);
+        dogValidator.validate(dogDto, today);
+
+        Integer breedId = dogDto.breed() != null ? dogDto.breed().id() : null;
         Breed breed = null;
         if (breedId != null) {
             breed = readBreedByIdRepository.readById(breedId)
                     .orElseThrow(BreedNotFoundException::new);
         }
 
-        Dog dog = dogDto2EntityMapper.apply(newDogRequest);
+        Dog dog = dogDto2EntityMapper.apply(dogDto);
         dog.setBreed(breed);
 
         Dog insertedDog;
