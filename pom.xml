@@ -3,10 +3,20 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>io.github.ciamb</groupId>
     <artifactId>java-ai-toolkit</artifactId>
-    <version>1.0.0-SNAPSHOT</version>
+    <version>1.0.0</version>
     <name>java-ai-toolkit</name>
-    <description>Repo con skill portabili, single-case-use e generali</description>
+    <description>Repo con skill portabili, single-case-use e generali per lo sviluppo Java</description>
+    <url>https://github.com/ciamb/java-ai-toolkit</url>
 
+    <developers>
+        <developer>
+            <name>Andrea Ciambella</name>
+            <email>andreaciambella@outlook.it</email>
+            <url>https://andreaciambella.dev</url>
+        </developer>
+    </developers>
+
+    <!-- Licenza per la distribuzione -->
     <licenses>
         <license>
             <name>Apache License, Version 2.0</name>
@@ -14,6 +24,12 @@
             <distribution>repo</distribution>
         </license>
     </licenses>
+
+    <scm>
+        <connection>scm:git:https://github.com/ciamb/java-ai-toolkit.git</connection>
+        <developerConnection>scm:git:https://github.com/ciamb/java-ai-toolkit.git</developerConnection>
+        <url>https://github.com/ciamb/java-ai-toolkit</url>
+    </scm>
 
     <properties>
         <maven.compiler.release>11</maven.compiler.release>
@@ -32,6 +48,8 @@
     </dependencies>
 
     <build>
+        <!-- Quello che finisce nella cartella "classes" e che poi di fatto
+             e all'interno del JAR finale che viene scaricato -->
         <resources>
             <resource>
                 <directory>skills</directory>
@@ -45,7 +63,9 @@
                 </includes>
             </resource>
         </resources>
+
         <plugins>
+            <!-- Plugin di test -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
@@ -71,4 +91,71 @@
             </plugin>
         </plugins>
     </build>
+
+    <!-- Profiles serve per la pubblicazione -->
+    <profiles>
+        <profile>
+            <id>release</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-source-plugin</artifactId>
+                        <version>3.3.1</version>
+                        <executions>
+                            <execution>
+                                <goals>
+                                    <goal>jar-no-fork</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-jar-plugin</artifactId>
+                        <version>3.4.2</version>
+                        <executions>
+                            <execution>
+                                <id>javadoc-placeholder</id>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>jar</goal>
+                                </goals>
+                                <configuration>
+                                    <classifier>javadoc</classifier>
+                                    <classesDirectory>${project.basedir}</classesDirectory>
+                                    <includes>
+                                        <include>README.md</include>
+                                    </includes>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-gpg-plugin</artifactId>
+                        <version>3.2.7</version>
+                        <executions>
+                            <execution>
+                                <phase>verify</phase>
+                                <goals>
+                                    <goal>sign</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.sonatype.central</groupId>
+                        <artifactId>central-publishing-maven-plugin</artifactId>
+                        <version>0.11.0</version>
+                        <extensions>true</extensions>
+                        <configuration>
+                            <publishingServerId>central</publishingServerId>
+                            <autoPublish>false</autoPublish>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>
