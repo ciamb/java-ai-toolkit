@@ -1,9 +1,15 @@
 ---
 name: create-new-api
-description: Coordinate a new Java REST API that requires a new controller, reusing existing services and repositories where they fit and creating only missing layers. Use for API requests spanning implementation decisions across layers. Requests that belong in an existing controller or target a single layer are out of scope.
+description: Coordinate an end-to-end Java REST operation that requires a new controller and work or reuse decisions in the service or repository layers. Use for API requests that span layers, including when inspection shows an existing service can satisfy the operation. Requests scoped to one layer or operations that belong in an existing controller are out of scope.
 ---
 
 # New Java REST API
+
+## When to use
+
+Choose by the requested deliverable. Use this skill if the requester asks for a working REST operation and includes lower-layer work or leaves the choice of lower-layer components to the implementation. A compatible existing service may make the controller the only new class in the final plan.
+
+For a request explicitly scoped to a new controller, service, or repository, use the corresponding creation skill. A missing prerequisite in a single-layer request calls for reporting the blocker and waiting. It does not expand the request into an end-to-end API.
 
 ## Scope and precedence
 

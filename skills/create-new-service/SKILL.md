@@ -1,6 +1,6 @@
 ---
 name: create-new-service
-description: Create a new Java service in a Quarkus or Spring Boot project with one interface and one concrete implementation per operation. Use only for new services. Adding methods to, fixing, and refactoring existing services are out of scope.
+description: Create a new Java service in Quarkus or Spring Boot when the request is scoped to the service layer, with one interface and one concrete implementation per operation. End-to-end REST requests spanning layers belong to create-new-api. Adding methods to, fixing, and refactoring existing services are out of scope.
 ---
 
 # Java service

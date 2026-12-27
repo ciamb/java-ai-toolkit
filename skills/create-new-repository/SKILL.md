@@ -1,6 +1,6 @@
 ---
 name: create-new-repository
-description: Create a new Java persistence repository with its own interface and concrete implementation. Use only for new repositories. Adding methods to, fixing, and refactoring existing repositories are out of scope.
+description: Create a new Java persistence repository with its own interface and concrete implementation when the request is scoped to the persistence layer. End-to-end REST requests spanning layers belong to create-new-api. Adding methods to, fixing, and refactoring existing repositories are out of scope.
 ---
 
 # Java repository
@@ -38,7 +38,7 @@ Verify that the target module has the required entity mapping and persistence AP
 
 - Give each interface a name that describes its operation, such as `ReadDogByIdRepository`. In the example layout, read interfaces live under `repository.<entity>.read`, write interfaces under `repository.<entity>.write`, and implementations in their respective `jpa` subpackages with the `Jpa` suffix.
 - Inject `EntityManager` through the constructor, store it in a `private final` field, and annotate the implementing method with `@Override`.
-- For a lookup by ID, use the entity's ID type and return `Optional<Entity>` directly. The named-query example binds the ID by name and uses `getResultStream().findFirst()`. For a multi-result query, return an empty list when there are no matches.
+- Match the persistence API version and import namespace used by the target module. For a lookup by ID, use the entity's ID type and return `Optional<Entity>`. The named-query example binds the ID by name, limits the query to one result, and converts the list to an `Optional`. For a multi-result query, return an empty list when there are no matches.
 - Use typed named queries and keep query names in entity constants when the project follows that convention. Keep one chained call per line when the query expression wraps.
 - Follow the target project's transaction boundaries for writes and locking. A pessimistic lookup used for an update must run in the same transaction as the update. Apply an explicit `flush()` when the operation needs pending changes synchronized before commit.
 

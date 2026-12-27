@@ -77,51 +77,144 @@ public class InsertNewDogServiceImpl implements InsertNewDogService {
 
 ## Update
 
-`UpdateDogServiceImpl` uses the same CDI structure as the insert service. Its public `DogDto updateDog(Integer dogId, UpdateDogRequest updateDogRequest)` method is annotated with `@Override` and `@Transactional`. These excerpts show the stages of the same method in execution order.
+This synchronous Quarkus example implements the [service contract](interface.md#update). The request mapper keeps the current value for omitted fields. The service resolves a requested breed through an existing locked lookup and clears the exit date when a dog returns from foster care without a supplied exit date.
 
-The service loads the managed entity with [`ReadDogByIdForUpdateRepository.findByIdForUpdate(Integer)`](../../../create-new-repository/examples/read/interface.md#read-for-update) and flushes pending changes through [`DogUpdateRepository.update()`](../../../create-new-repository/examples/write/interface.md#update) in the same transaction.
+The service loads the managed entity with [`ReadDogByIdForUpdateRepository.findByIdForUpdate(Integer)`](../../../create-new-repository/examples/read/interface.md#read-for-update) and flushes pending changes through [`DogUpdateRepository.update()`](../../../create-new-repository/examples/write/interface.md#update) in the same transaction. An unchanged candidate returns the current DTO before any field mutation, timestamp change, or flush.
 
-1. Validate the ID, request, and optional breed ID before calling a repository. Load the managed entity with its pessimistic lock, then build the candidate DTO from the current state and the request.
+```java
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import jakarta.persistence.PersistenceException;
+import jakarta.transaction.Transactional;
 
-   ```java
-   DogEntity dog = readDogByIdForUpdateRepository
-           .findByIdForUpdate(dogId)
-           .orElseThrow(() -> new DogNotFoundException("Cane con id %d non trovato".formatted(dogId)));
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.logging.Logger;
 
-   DogDto current = dogEntity2DtoMapper.apply(dog);
-   DogDto candidate = updateDogRequest2DogDtoMapper.apply(updateDogRequest, current);
-   ```
+@ApplicationScoped
+public class UpdateDogServiceImpl implements UpdateDogService {
+    private static final Logger log = Logger.getLogger(UpdateDogServiceImpl.class.getName());
 
-2. Apply the operation's domain rules to the candidate. In this example, a return from foster care can clear the exit date, and a requested breed change uses the locked breed read. The candidate must include the resolved breed before validation. Validate the lifecycle when the request includes one of its fields.
+    private final ReadDogByIdForUpdateRepository readDogByIdForUpdateRepository;
+    private final ReadBreedByIdForUpdateRepository readBreedByIdForUpdateRepository;
+    private final DogUpdateRepository dogUpdateRepository;
+    private final DogEntity2DtoMapper dogEntity2DtoMapper;
+    private final BreedEntity2DtoMapper breedEntity2DtoMapper;
+    private final UpdateDogRequest2DogDtoMapper updateDogRequest2DogDtoMapper;
+    private final DogValidator dogValidator;
+    private final DogLifecycleValidator dogLifecycleValidator;
+    private final DogShelterPresenceService shelterPresenceService;
+    private final VerifyMicrochipAlreadyUsedService verifyMicrochipAlreadyUsedService;
+    private final Clock clock;
+    private final CatalogPersistenceExceptionMapper catalogPersistenceExceptionMapper;
 
-   ```java
-   LocalDate today = LocalDate.now(clock);
-   dogValidator.validate(candidate, today);
+    @Inject
+    public UpdateDogServiceImpl(
+            ReadDogByIdForUpdateRepository readDogByIdForUpdateRepository,
+            ReadBreedByIdForUpdateRepository readBreedByIdForUpdateRepository,
+            DogUpdateRepository dogUpdateRepository,
+            DogEntity2DtoMapper dogEntity2DtoMapper,
+            BreedEntity2DtoMapper breedEntity2DtoMapper,
+            UpdateDogRequest2DogDtoMapper updateDogRequest2DogDtoMapper,
+            DogValidator dogValidator,
+            DogLifecycleValidator dogLifecycleValidator,
+            DogShelterPresenceService shelterPresenceService,
+            VerifyMicrochipAlreadyUsedService verifyMicrochipAlreadyUsedService,
+            @CatalogTime Clock clock,
+            CatalogPersistenceExceptionMapper catalogPersistenceExceptionMapper
+    ) {
+        this.readDogByIdForUpdateRepository = readDogByIdForUpdateRepository;
+        this.readBreedByIdForUpdateRepository = readBreedByIdForUpdateRepository;
+        this.dogUpdateRepository = dogUpdateRepository;
+        this.dogEntity2DtoMapper = dogEntity2DtoMapper;
+        this.breedEntity2DtoMapper = breedEntity2DtoMapper;
+        this.updateDogRequest2DogDtoMapper = updateDogRequest2DogDtoMapper;
+        this.dogValidator = dogValidator;
+        this.dogLifecycleValidator = dogLifecycleValidator;
+        this.shelterPresenceService = shelterPresenceService;
+        this.verifyMicrochipAlreadyUsedService = verifyMicrochipAlreadyUsedService;
+        this.clock = clock;
+        this.catalogPersistenceExceptionMapper = catalogPersistenceExceptionMapper;
+    }
 
-   if (updateDogRequest.status() != null
-           || updateDogRequest.exitDate() != null
-           || updateDogRequest.deathDate() != null) {
-       dogLifecycleValidator.validate(current, candidate, today);
-   }
+    @Transactional
+    @Override
+    public DogDto updateDog(Integer dogId, UpdateDogRequest request) {
+        if (dogId == null || dogId <= 0) {
+            throw new DogOperationException(
+                    400, "INVALID_REQUEST", "Invalid request",
+                    List.of(new DogFieldError("id", "ID must be positive.")));
+        }
+        if (request == null) {
+            throw new DogOperationException(400, "INVALID_REQUEST", "Invalid request", List.of());
+        }
+        Integer breedId = request.breedId();
+        if (breedId != null && breedId <= 0) {
+            throw new DogOperationException(
+                    400, "INVALID_REQUEST", "Invalid request",
+                    List.of(new DogFieldError("breedId", "Breed ID must be positive.")));
+        }
 
-   if (candidate.equals(current)) {
-       return current;
-   }
+        DogEntity dog = readDogByIdForUpdateRepository.findByIdForUpdate(dogId)
+                .orElseThrow(() -> new DogNotFoundException("Dog with ID %d not found".formatted(dogId)));
 
-   verifyMicrochipAlreadyUsedService.verifyMicrochip(candidate.microchip(), dogId);
-   ```
+        DogDto current = dogEntity2DtoMapper.apply(dog);
+        DogDto candidate = updateDogRequest2DogDtoMapper.apply(request, current);
+        if (current.status() == DogStatus.IN_FOSTER_CARE
+                && shelterPresenceService.isInShelter(candidate.status())
+                && request.exitDate() == null) {
+            candidate = candidate.toBuilder().exitDate(null).build();
+        }
 
-3. Apply the validated fields and resolved relation to the original managed entity. Set its update timestamp using the clock in UTC. Flush through the update repository inside the same transaction and map the managed entity to the response.
+        Breed breed = dog.getBreed();
+        if (breedId != null) {
+            breed = readBreedByIdForUpdateRepository
+                    .readById(breedId)
+                    .orElseThrow(() -> new DogOperationException(
+                            400, "INVALID_REQUEST", "Invalid request",
+                            List.of(new DogFieldError("breedId", "The selected breed does not exist."))));
+            candidate = candidate.toBuilder().breed(breedEntity2DtoMapper.apply(breed)).build();
+        }
 
-   ```java
-   dog.setUpdatedAt(OffsetDateTime.now(clock.withZone(ZoneOffset.UTC)));
+        LocalDate today = LocalDate.now(clock);
+        dogValidator.validate(candidate, today);
+        if (request.status() != null || request.exitDate() != null || request.deathDate() != null) {
+            dogLifecycleValidator.validate(current, candidate, today);
+        }
+        if (candidate.equals(current)) {
+            return current;
+        }
 
-   try {
-       dogUpdateRepository.update();
-   } catch (PersistenceException exception) {
-       throw anagraficaPersistenceExceptionMapper.apply(exception);
-   }
+        verifyMicrochipAlreadyUsedService.verifyMicrochip(candidate.microchip(), dogId);
 
-   log.info(() -> "Aggiornata anagrafica del cane con id %d".formatted(dogId));
-   return dogEntity2DtoMapper.apply(dog);
-   ```
+        dog.setName(candidate.name());
+        dog.setBreed(breed);
+        dog.setMicrochip(candidate.microchip());
+        dog.setSex(candidate.sex());
+        dog.setBirthDate(candidate.birthDate());
+        dog.setBirthDateEstimated(candidate.birthDateEstimated());
+        dog.setSize(candidate.size());
+        dog.setWeightKg(candidate.weightKg());
+        dog.setCoatColor(candidate.coatColor());
+        dog.setNeutered(candidate.neutered());
+        dog.setNeuteredDate(candidate.neuteredDate());
+        dog.setTemperamentNotes(candidate.temperamentNotes());
+        dog.setStatus(candidate.status());
+        dog.setExitDate(candidate.exitDate());
+        dog.setDeathDate(candidate.deathDate());
+        dog.setUpdatedAt(OffsetDateTime.now(clock.withZone(ZoneOffset.UTC)));
+
+        try {
+            dogUpdateRepository.update();
+        } catch (PersistenceException exception) {
+            throw catalogPersistenceExceptionMapper.apply(exception);
+        }
+
+        log.info(() -> "Updated dog with ID %d".formatted(dogId));
+        return dogEntity2DtoMapper.apply(dog);
+    }
+}
+```

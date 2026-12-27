@@ -1,6 +1,6 @@
 ---
 name: create-new-controller
-description: Create a new Java REST resource/controller. Use when the request calls for a new controller class. Adding endpoints to, fixing, and refactoring existing controllers are out of scope.
+description: Create a new Java REST controller or resource when the request is scoped to the HTTP layer, such as exposing an existing service or delegate through a new controller. End-to-end requests spanning layers belong to create-new-api. Adding endpoints to, fixing, and refactoring existing controllers are out of scope.
 ---
 
 # Java REST controller

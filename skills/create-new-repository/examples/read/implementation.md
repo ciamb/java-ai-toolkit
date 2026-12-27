@@ -1,5 +1,7 @@
 ## Read by ID
 
+Both examples limit the typed named query to one result and convert the result list to an `Optional`. This also works with JPA versions before 2.2, which introduced `getResultStream()`.
+
 ### Quarkus Implementation
 
 ```java
@@ -17,7 +19,9 @@ public class ReadDogByIdRepositoryJpa implements ReadDogByIdRepository {
     public Optional<DogEntity> findById(Integer id) {
         return em.createNamedQuery(DogEntity.READ_DOG_BY_ID, DogEntity.class)
                 .setParameter("id", id)
-                .getResultStream()
+                .setMaxResults(1)
+                .getResultList()
+                .stream()
                 .findFirst();
     }
 }
@@ -39,7 +43,9 @@ public class ReadDogByIdRepositoryJpa implements ReadDogByIdRepository {
     public Optional<DogEntity> findById(Integer id) {
         return em.createNamedQuery(DogEntity.READ_DOG_BY_ID, DogEntity.class)
                 .setParameter("id", id)
-                .getResultStream()
+                .setMaxResults(1)
+                .getResultList()
+                .stream()
                 .findFirst();
     }
 }

@@ -1,6 +1,6 @@
 ## Insert
 
-The calling service opens the transaction. This example explicitly flushes the insert and returns an entity reference using the project's JPA API.
+The calling service opens the transaction. Pass a new entity to `persist()`, flush the insert, and return the same managed instance. This works with Jakarta Persistence versions before 3.2, which introduced the single-argument `getReference(entity)` overload.
 
 ```java
 @ApplicationScoped
@@ -17,7 +17,7 @@ public class DogInsertRepositoryJpa implements DogInsertRepository {
     public DogEntity insert(DogEntity dogEntity) {
         em.persist(dogEntity);
         em.flush();
-        return em.getReference(dogEntity);
+        return dogEntity;
     }
 }
 ```
