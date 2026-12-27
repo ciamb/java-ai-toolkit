@@ -9,7 +9,11 @@ Create a new REST controller for the requested HTTP operations.
 
 ## Scope and precedence
 
-Follow the explicit request first, the target project's conventions second, and this skill third. Keep code changes within the new controller and its interface when the module uses one. Reuse existing delegates, services, and API types. Create related components only when the request includes them.
+Follow the explicit request first, the target project's conventions second, and this skill third. Limit code changes to the new controller and its interface when the module uses one. Reuse existing delegates, services, and API types.
+
+## Missing dependencies
+
+Check the target module for a compatible service or delegate and the required request and response types. If a required dependency is missing, stop before editing. Report the missing dependency and its expected contract, and tell the requester to provide it before resuming. Recommend [create-new-service](../create-new-service/SKILL.md) if a new service is needed. Treat that link as guidance for the requester. Do not apply other skills or create dependencies or placeholders as part of this workflow.
 
 ## Workflow
 

@@ -13,6 +13,10 @@ Limit code changes to the new repository interface and implementation, plus enti
 
 Within this scope, follow explicit requirements in the request first, the target project's conventions second, and this skill's conventions and examples third. Apply this order to package layout and other implementation choices.
 
+## Missing dependencies
+
+Verify that the target module has the required entity mapping and persistence API. If the entity, required mapping, or persistence dependency is missing, stop before editing. Report the missing prerequisite and its expected contract, and tell the requester to provide it before resuming. Do not apply other skills or create dependencies or placeholders as part of this workflow. Register a new named query as part of the repository implementation when its contract is clear and the entity change is in scope.
+
 ## Workflow
 
 1. Inspect the target module to identify the domain types, requested operations, package layout, and persistence dependencies. Find the closest existing repository in the module to understand how implementations are wired and used. If the entity, search criteria, or expected result is still ambiguous after inspection, ask for clarification before writing code.

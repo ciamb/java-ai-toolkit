@@ -2,12 +2,14 @@
 
 The service validates the request fields, maps the request to a dog DTO, and checks the DTO's consistency using the qualified application clock. When a breed ID is present, it resolves the relation through the existing read repository. The persisted entity supplies the response DTO.
 
+The service calls [`DogInsertRepository.insert(DogEntity)`](../../../create-new-repository/examples/write/interface.md#insert) inside its transaction.
+
 ```java
 @ApplicationScoped
 public class InsertNewDogServiceImpl implements InsertNewDogService {
     private static final Logger log = Logger.getLogger(InsertNewDogServiceImpl.class.getName());
 
-    private final DogPersistRepository dogPersistRepository;
+    private final DogInsertRepository dogInsertRepository;
     private final ReadBreedByIdRepository readBreedByIdRepository;
     private final NewDogRequestValidator newDogRequestValidator;
     private final NewDogRequest2DtoMapper newDogRequest2DtoMapper;
@@ -19,7 +21,7 @@ public class InsertNewDogServiceImpl implements InsertNewDogService {
 
     @Inject
     public InsertNewDogServiceImpl(
-            DogPersistRepository dogPersistRepository,
+            DogInsertRepository dogInsertRepository,
             ReadBreedByIdRepository readBreedByIdRepository,
             NewDogRequestValidator newDogRequestValidator,
             NewDogRequest2DtoMapper newDogRequest2DtoMapper,
@@ -29,7 +31,7 @@ public class InsertNewDogServiceImpl implements InsertNewDogService {
             @AnagraficaTime Clock clock,
             AnagraficaPersistenceExceptionMapper anagraficaPersistenceExceptionMapper
     ) {
-        this.dogPersistRepository = dogPersistRepository;
+        this.dogInsertRepository = dogInsertRepository;
         this.readBreedByIdRepository = readBreedByIdRepository;
         this.newDogRequestValidator = newDogRequestValidator;
         this.newDogRequest2DtoMapper = newDogRequest2DtoMapper;
@@ -56,12 +58,12 @@ public class InsertNewDogServiceImpl implements InsertNewDogService {
                     .orElseThrow(BreedNotFoundException::new);
         }
 
-        Dog dog = dogDto2EntityMapper.apply(dogDto);
+        DogEntity dog = dogDto2EntityMapper.apply(dogDto);
         dog.setBreed(breed);
 
-        Dog insertedDog;
+        DogEntity insertedDog;
         try {
-            insertedDog = dogPersistRepository.persist(dog);
+            insertedDog = dogInsertRepository.insert(dog);
         } catch (PersistenceException exception) {
             throw anagraficaPersistenceExceptionMapper.apply(exception);
         }
@@ -77,10 +79,12 @@ public class InsertNewDogServiceImpl implements InsertNewDogService {
 
 `UpdateDogServiceImpl` uses the same CDI structure as the insert service. Its public `DogDto updateDog(Integer dogId, UpdateDogRequest updateDogRequest)` method is annotated with `@Override` and `@Transactional`. These excerpts show the stages of the same method in execution order.
 
+The service loads the managed entity with [`ReadDogByIdForUpdateRepository.findByIdForUpdate(Integer)`](../../../create-new-repository/examples/read/interface.md#read-for-update) and flushes pending changes through [`DogUpdateRepository.update()`](../../../create-new-repository/examples/write/interface.md#update) in the same transaction.
+
 1. Validate the ID, request, and optional breed ID before calling a repository. Load the managed entity with its pessimistic lock, then build the candidate DTO from the current state and the request.
 
    ```java
-   Dog dog = readDogByIdForUpdateRepository
+   DogEntity dog = readDogByIdForUpdateRepository
            .findByIdForUpdate(dogId)
            .orElseThrow(() -> new DogNotFoundException("Cane con id %d non trovato".formatted(dogId)));
 
@@ -113,7 +117,7 @@ public class InsertNewDogServiceImpl implements InsertNewDogService {
    dog.setUpdatedAt(OffsetDateTime.now(clock.withZone(ZoneOffset.UTC)));
 
    try {
-       dogUpdateRepository.flush();
+       dogUpdateRepository.update();
    } catch (PersistenceException exception) {
        throw anagraficaPersistenceExceptionMapper.apply(exception);
    }

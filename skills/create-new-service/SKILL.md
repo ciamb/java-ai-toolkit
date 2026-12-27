@@ -9,9 +9,13 @@ Write a new service interface and its concrete implementation for each requested
 
 ## Scope and precedence
 
-Limit code changes to the new service interface and implementation unless the request also authorizes related changes. Reuse existing repositories, DTOs, mappers, validators, and domain exceptions where they fit the operation. If a required dependency is missing, identify its expected contract. Use the `create-new-repository` skill for a new repository when its creation is in scope.
+Limit code changes to the new service interface and implementation. Reuse existing repositories, DTOs, mappers, validators, and domain exceptions where they fit the operation.
 
 Within this scope, follow explicit requirements in the request first, the target project's conventions second, and this skill's conventions and examples third.
+
+## Missing dependencies
+
+If a required dependency is missing after inspection, stop before editing. Report the missing dependency and its expected contract, and tell the requester to provide it before resuming. Recommend [create-new-repository](../create-new-repository/SKILL.md) if a new repository is needed. Treat that link as guidance for the requester. Do not apply other skills or create dependencies or placeholders as part of this workflow.
 
 ## Workflow
 
