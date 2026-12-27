@@ -2,7 +2,7 @@
 
 ## Verificare il pacchetto prima della release
 
-Esegui `mvn clean verify` con JDK 11 o successivo. La fase `verify` controlla la presenza delle quattro skill, il frontmatter e i collegamenti Markdown in linea verso file e intestazioni distribuiti con le skill. Confronta inoltre nomi e contenuti dei file sotto `skills/` con quelli nel JAR.
+Esegui `mvn clean verify` con JDK 11 o successivo. I test JUnit eseguiti da Surefire controllano la presenza delle quattro skill, il frontmatter e i collegamenti Markdown in linea verso file e intestazioni distribuiti con le skill. Puoi eseguire questi controlli anche con `mvn test`. Dopo il packaging, Failsafe confronta nomi e contenuti dei file sotto `skills/` con quelli nel JAR.
 
 La verifica è strutturale. Prima della release prova anche gli esempi con Claude Code e Codex in un progetto Java.
 
