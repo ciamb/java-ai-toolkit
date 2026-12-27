@@ -1,5 +1,14 @@
 # Java AI Toolkit
 
+Java AI Toolkit raccoglie skill riutilizzabili per lo sviluppo Java con Claude Code e Codex. Ogni skill fornisce istruzioni ed esempi per un compito specifico, da adattare alle convenzioni del progetto in cui viene usata.
+
+- [`create-new-api`](skills/create-new-api/SKILL.md) coordina la creazione di un'operazione REST che coinvolge più livelli.
+- [`create-new-controller`](skills/create-new-controller/SKILL.md) guida la creazione di un controller REST.
+- [`create-new-service`](skills/create-new-service/SKILL.md) guida la creazione di un servizio con interfaccia e implementazione.
+- [`create-new-repository`](skills/create-new-repository/SKILL.md) guida la creazione di un repository di persistenza con interfaccia e implementazione.
+
+Le skill sono distribuite in un JAR Maven. Il progetto che le usa può estrarle durante `mvn install` nelle cartelle `.claude/skills/` e `.agents/skills/`.
+
 ## Verificare il pacchetto prima della release
 
 Esegui `mvn clean verify` con JDK 11 o successivo. I test JUnit eseguiti da Surefire controllano la presenza delle quattro skill, il frontmatter e i collegamenti Markdown in linea verso file e intestazioni distribuiti con le skill. Puoi eseguire questi controlli anche con `mvn test`. Dopo il packaging, Failsafe confronta nomi e contenuti dei file sotto `skills/` con quelli nel JAR.
@@ -96,3 +105,7 @@ Aggiungi questo plugin nello stesso `<build><plugins>`. Se hai già configurato 
 ```
 
 Esegui `mvn clean` dalla stessa directory da cui hai eseguito `mvn install`. Maven rimuove i file elencati e conserva i file con percorsi diversi, comprese le skill aggiunte a mano. Se personalizzi un file elencato, `clean` rimuove anche quella copia. Quando cambi versione del toolkit, aggiorna gli elenchi in base ai file contenuti nel JAR che usi.
+
+## Licenza
+
+Il progetto, incluse le skill e i relativi esempi, è distribuito con licenza [Apache 2.0](LICENSE).
