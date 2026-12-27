@@ -28,7 +28,7 @@ An end-to-end request can cover a new controller and the new services or reposit
    - Apply [create-new-controller](../create-new-controller/SKILL.md) with the HTTP contract and the verified service or delegate type and method signature.
 5. Verify the complete path from the effective route through the service to persistence. Check for route conflicts, verify dependency wiring and contract compatibility, and check the operation's expected results and relevant edge cases. Run the affected module's build and relevant existing tests when available.
 
-See the [examples](examples/implementation.md) for when to reuse a broad read and when to create a targeted repository.
+See the [examples](examples/implementation.md) for planning an endpoint that reuses a service, reuses a broad read, or requires a targeted repository.
 
 ## Delivery summary
 

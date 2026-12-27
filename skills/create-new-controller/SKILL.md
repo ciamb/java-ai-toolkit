@@ -26,6 +26,7 @@ Check the target module for a compatible service or delegate and the required re
 
 - [Quarkus](examples/implementation.md#quarkus) shows a resource implementation that calls a delegate and documents a JSON response.
 - [Spring Boot](examples/implementation.md#spring-boot) shows a controller that calls a service directly.
+- [Read by path ID](examples/implementation.md#read-by-path-id) shows how a controller binds an ID and relies on an existing error handler.
 
 ## Delivery summary
 

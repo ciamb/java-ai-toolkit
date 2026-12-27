@@ -30,6 +30,7 @@ If a required dependency is missing after inspection, stop before editing. Repor
 | --- | --- | --- |
 | Read by ID | [Contract](examples/read/interface.md#read-by-id) | [Quarkus and Spring Boot](examples/read/implementation.md#read-by-id) |
 | Read all | [Contract](examples/read/interface.md#read-all) | [Map the list returned by the repository](examples/read/implementation.md#read-all) |
+| Validate microchip availability | [Contract](examples/read/interface.md#validate-microchip-availability) | [Check for a conflicting assignment](examples/read/implementation.md#validate-microchip-availability) |
 | Insert | [Contract](examples/write/interface.md#insert) | [Validate, resolve a relation, and persist](examples/write/implementation.md#insert) |
 | Update | [Contract](examples/write/interface.md#update) | [Lock, validate, and flush a managed update](examples/write/implementation.md#update) |
 

@@ -31,6 +31,8 @@ Verify that the target module has the required entity mapping and persistence AP
 | Read by ID | [Contract](examples/read/interface.md#read-by-id) | [Quarkus and Spring Boot](examples/read/implementation.md#read-by-id) |
 | Read all | [Contract](examples/read/interface.md#read-all) | [Ordered query](examples/read/implementation.md#read-all) |
 | Read for update | [Contract](examples/read/interface.md#read-for-update) | [Pessimistic lock](examples/read/implementation.md#read-for-update) |
+| Check existence | [Contract](examples/read/interface.md#check-existence) | [Typed count query](examples/read/implementation.md#check-existence) |
+| Check existence | [Contract](examples/read/interface.md#check-existence) | [Typed count query](examples/read/implementation.md#check-existence) |
 | Insert | [Contract](examples/write/interface.md#insert) | [Insert and flush](examples/write/implementation.md#insert) |
 | Update | [Contract](examples/write/interface.md#update) | [Flush a managed update](examples/write/implementation.md#update) |
 

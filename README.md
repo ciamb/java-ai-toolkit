@@ -1,5 +1,11 @@
 # Java AI Toolkit
 
+## Verificare il pacchetto prima della release
+
+Esegui `mvn clean verify` con JDK 11 o successivo. La fase `verify` controlla la presenza delle quattro skill, il frontmatter e i collegamenti Markdown in linea verso file e intestazioni distribuiti con le skill. Confronta inoltre nomi e contenuti dei file sotto `skills/` con quelli nel JAR.
+
+La verifica è strutturale. Prima della release prova anche gli esempi con Claude Code e Codex in un progetto Java.
+
 ## Installare le skill in un progetto Maven
 
 Il JAR contiene le skill per Claude Code e Codex. Per estrarle durante `mvn install`, aggiungi questo plugin in `<build><plugins>` nel POM del progetto in cui vuoi creare le cartelle. Se il POM dichiara già `maven-dependency-plugin`, aggiungi la nuova esecuzione alle sue `<executions>`.

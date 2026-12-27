@@ -85,3 +85,33 @@ public class ReadAllDogsServiceImpl implements ReadAllDogsService {
     }
 }
 ```
+
+## Validate microchip availability
+
+This service uses the existing [existence repository contract](../../../create-new-repository/examples/read/interface.md#check-existence). The calling update owns the transaction and ensures the dog ID is valid. The check provides a domain error for a known conflict. When the application requires uniqueness, a database constraint must still enforce it for concurrent writes.
+
+```java
+@ApplicationScoped
+public class VerifyMicrochipAlreadyUsedServiceImpl implements VerifyMicrochipAlreadyUsedService {
+    private final ExistDogMicrochipForOtherDogsRepository repository;
+
+    @Inject
+    public VerifyMicrochipAlreadyUsedServiceImpl(ExistDogMicrochipForOtherDogsRepository repository) {
+        this.repository = repository;
+    }
+
+    @Override
+    public void verifyMicrochip(String microchip, Integer dogId) {
+        if (microchip == null) {
+            return;
+        }
+        
+        var existsForOtherDog = repository.existsForOtherDog(microchip, dogId);
+        if (existsForOtherDog) {
+            throw new DogOperationException(
+                    409, "MICROCHIP_ALREADY_EXISTS", "Microchip already assigned",
+                    List.of(new DogFieldError("microchip", "The microchip is assigned to another dog.")));
+        }
+    }
+}
+```

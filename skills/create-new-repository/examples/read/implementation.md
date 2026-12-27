@@ -96,4 +96,35 @@ public class ReadDogByIdForUpdateRepositoryJpa implements ReadDogByIdForUpdateRe
 }
 ```
 
+## Check existence
 
+Register the named query on the existing `DogEntity` using its mapped entity name. In this example, the entity name is `DogEntity` and the constant `EXIST_MICROCHIP_FOR_OTHER_DOG` has the value `DogEntity.existsMicrochipForOtherDog`.
+
+```java
+@NamedQuery(
+        name = DogEntity.EXIST_MICROCHIP_FOR_OTHER_DOG,
+        query = "select count(d) from DogEntity d where d.microchip = :microchip and d.id <> :dogId"
+)
+```
+
+The count returns a `Long`, including zero when only the excluded dog matches or the microchip is unused.
+
+```java
+@ApplicationScoped
+public class ExistDogMicrochipForOtherDogsRepositoryJpa implements ExistDogMicrochipForOtherDogsRepository {
+    private final EntityManager em;
+
+    @Inject
+    public ExistDogMicrochipForOtherDogsRepositoryJpa(EntityManager em) {
+        this.em = em;
+    }
+
+    @Override
+    public boolean existsForOtherDog(String microchip, Integer dogId) {
+        return em.createNamedQuery(DogEntity.EXIST_MICROCHIP_FOR_OTHER_DOG, Long.class)
+                .setParameter("microchip", microchip)
+                .setParameter("dogId", dogId)
+                .getSingleResult() > 0;
+    }
+}
+```

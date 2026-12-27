@@ -21,3 +21,13 @@ public interface ReadDogByIdForUpdateRepository {
     Optional<DogEntity> findByIdForUpdate(Integer dogId);
 }
 ```
+
+## Check existence
+
+The caller supplies the microchip and the ID of the dog to exclude.
+
+```java
+public interface ExistDogMicrochipForOtherDogsRepository {
+    boolean existsForOtherDog(String microchip, Integer dogId);
+}
+```

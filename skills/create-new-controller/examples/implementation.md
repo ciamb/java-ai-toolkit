@@ -181,3 +181,29 @@ class BookController {
     }
 }
 ```
+
+## Read by path ID
+
+This Spring Boot module already maps `DogNotFoundException` to HTTP 404. The controller passes the numeric path parameter to the [existing service contract](../../create-new-service/examples/read/interface.md#read-by-id). Spring handles conversion failures according to the module's error configuration.
+
+```java
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/dogs")
+class DogDetailsController {
+    private final DogDetailsService dogDetailsService;
+
+    DogDetailsController(DogDetailsService dogDetailsService) {
+        this.dogDetailsService = dogDetailsService;
+    }
+
+    @GetMapping("/{id}")
+    DogDto readDogDetails(@PathVariable("id") Integer id) {
+        return dogDetailsService.readDogDetails(id);
+    }
+}
+```
