@@ -17,7 +17,7 @@ public class InsertNewDogServiceImpl implements InsertNewDogService {
     private final DogEntity2DtoMapper dogEntity2DtoMapper;
     private final DogValidator dogValidator;
     private final Clock clock;
-    private final AnagraficaPersistenceExceptionMapper anagraficaPersistenceExceptionMapper;
+    private final CatalogPersistenceExceptionMapper catalogPersistenceExceptionMapper;
 
     @Inject
     public InsertNewDogServiceImpl(
@@ -28,8 +28,8 @@ public class InsertNewDogServiceImpl implements InsertNewDogService {
             DogDto2EntityMapper dogDto2EntityMapper,
             DogEntity2DtoMapper dogEntity2DtoMapper,
             DogValidator dogValidator,
-            @AnagraficaTime Clock clock,
-            AnagraficaPersistenceExceptionMapper anagraficaPersistenceExceptionMapper
+            @CatalogTime Clock clock,
+            CatalogPersistenceExceptionMapper catalogPersistenceExceptionMapper
     ) {
         this.dogInsertRepository = dogInsertRepository;
         this.readBreedByIdRepository = readBreedByIdRepository;
@@ -39,7 +39,7 @@ public class InsertNewDogServiceImpl implements InsertNewDogService {
         this.dogEntity2DtoMapper = dogEntity2DtoMapper;
         this.dogValidator = dogValidator;
         this.clock = clock;
-        this.anagraficaPersistenceExceptionMapper = anagraficaPersistenceExceptionMapper;
+        this.catalogPersistenceExceptionMapper = catalogPersistenceExceptionMapper;
     }
 
     @Transactional
@@ -65,7 +65,7 @@ public class InsertNewDogServiceImpl implements InsertNewDogService {
         try {
             insertedDog = dogInsertRepository.insert(dog);
         } catch (PersistenceException exception) {
-            throw anagraficaPersistenceExceptionMapper.apply(exception);
+            throw catalogPersistenceExceptionMapper.apply(exception);
         }
 
         DogDto insertedDogDto = dogEntity2DtoMapper.apply(insertedDog);
