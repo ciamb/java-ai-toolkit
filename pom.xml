@@ -125,6 +125,7 @@
                                     <classesDirectory>${project.basedir}</classesDirectory>
                                     <includes>
                                         <include>README.md</include>
+                                        <include>LICENSE</include>
                                     </includes>
                                 </configuration>
                             </execution>
