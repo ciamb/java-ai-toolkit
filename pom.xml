@@ -5,7 +5,7 @@
     <artifactId>java-ai-toolkit</artifactId>
     <version>1.0.0</version>
     <name>java-ai-toolkit</name>
-    <description>Repo con skill portabili, single-case-use e generali per lo sviluppo Java</description>
+    <description>Portable, reusable agent skills for specific Java development tasks</description>
     <url>https://github.com/ciamb/java-ai-toolkit</url>
 
     <developers>
@@ -16,7 +16,7 @@
         </developer>
     </developers>
 
-    <!-- Licenza per la distribuzione -->
+    <!-- Distribution license -->
     <licenses>
         <license>
             <name>Apache License, Version 2.0</name>
@@ -48,8 +48,7 @@
     </dependencies>
 
     <build>
-        <!-- Quello che finisce nella cartella "classes" e che poi di fatto
-             e all'interno del JAR finale che viene scaricato -->
+        <!-- Resources copied to the build output and packaged in the main JAR -->
         <resources>
             <resource>
                 <directory>skills</directory>
@@ -65,7 +64,7 @@
         </resources>
 
         <plugins>
-            <!-- Plugin di test -->
+            <!-- Test plugins -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
@@ -92,7 +91,7 @@
         </plugins>
     </build>
 
-    <!-- Profiles serve per la pubblicazione -->
+    <!-- Publishing profiles -->
     <profiles>
         <profile>
             <id>release</id>

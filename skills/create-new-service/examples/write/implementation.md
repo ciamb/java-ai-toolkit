@@ -69,7 +69,7 @@ public class InsertNewDogServiceImpl implements InsertNewDogService {
         }
 
         DogDto insertedDogDto = dogEntity2DtoMapper.apply(insertedDog);
-        log.info(() -> "Inserito nuovo cane in anagrafica con id %d".formatted(insertedDogDto.id()));
+        log.info(() -> "Added a new dog to the registry with ID %d".formatted(insertedDogDto.id()));
         return insertedDogDto;
     }
 }
